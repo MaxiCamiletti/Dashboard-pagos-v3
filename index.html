@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Medios de Pago</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-badge">
+        <span class="live-dot"></span>
+        Dashboard activo
+      </div>
+      <h1>Medios de <span class="gradient-text">Pago</span></h1>
+      <p>Costos, tiempos de acreditación y riesgo en tiempo real</p>
+      <a href="#simulador" class="header-link">Simulador de comisiones ↓</a>
+    </div>
+    <div class="header-stats">
+      <div class="header-stat">
+        <span class="stat-value" id="total-metodos">0</span>
+        <span class="stat-label">Métodos</span>
+      </div>
+      <div class="header-stat">
+        <span class="stat-value" id="metodo-economico">—</span>
+        <span class="stat-label">Más económico</span>
+      </div>
+      <div class="header-stat">
+        <span class="stat-value" id="metodo-rapido">—</span>
+        <span class="stat-label">Más rápido</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTRO CATEGORÍA -->
+  <div class="filter-group-label">Filtrar por categoría</div>
+  <div class="filters-bar">
+    <button class="filter-btn active" data-filter="todos">Todos</button>
+    <button class="filter-btn" data-filter="argentina">🇦🇷 Argentina</button>
+    <button class="filter-btn" data-filter="latinoamerica">🌎 Latinoamérica</button>
+    <button class="filter-btn" data-filter="internacional">🌍 Internacional</button>
+    <button class="filter-btn" data-filter="cripto">₿ Cripto</button>
+    <button class="filter-btn" data-filter="tarjeta">💳 Tarjetas</button>
+    <div class="filter-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar método...">
+    </div>
+  </div>
+
+  <!-- FILTRO QUIÉN PAGA COMISIÓN -->
+  <div class="filter-group-label">Filtrar por quién paga la comisión</div>
+  <div class="filters-bar filters-bar-absorbe">
+    <button class="absorbe-btn active" data-absorbe="todos">
+      Todos
+    </button>
+    <button class="absorbe-btn" data-absorbe="recibe">
+      <span class="absorbe-dot" style="background:#635BFF"></span>
+      Quien recibe
+    </button>
+    <button class="absorbe-btn" data-absorbe="envia">
+      <span class="absorbe-dot" style="background:#f97316"></span>
+      Quien envía
+    </button>
+    <button class="absorbe-btn" data-absorbe="compartido">
+      <span class="absorbe-dot" style="background:#F3BA2F"></span>
+      Compartido
+    </button>
+    <button class="absorbe-btn" data-absorbe="ninguno">
+      <span class="absorbe-dot" style="background:#22c55e"></span>
+      Sin costo
+    </button>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-label">Menor comisión</span>
+        <span class="kpi-value" id="val-menor">—</span>
+        <span class="kpi-sub" id="sub-menor">—</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-blue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-label">Acreditación más rápida</span>
+        <span class="kpi-value" id="val-rapido">—</span>
+        <span class="kpi-sub" id="sub-rapido">—</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-purple">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-label">Menor riesgo</span>
+        <span class="kpi-value" id="val-riesgo">—</span>
+        <span class="kpi-sub" id="sub-riesgo">—</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-orange">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-label">Comisión promedio</span>
+        <span class="kpi-value" id="val-promedio">—</span>
+        <span class="kpi-sub">del total de métodos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <section class="table-section">
+    <div class="section-header">
+      <h2>Comparativa completa</h2>
+      <span class="row-count" id="row-count">— métodos</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="metodo">Método <span class="sort-icon">↕</span></th>
+            <th>Categoría</th>
+            <th data-sort="fijaNum">Com. Fija <span class="sort-icon">↕</span></th>
+            <th data-sort="variableNum">Com. Variable <span class="sort-icon">↕</span></th>
+            <th>Mínimo</th>
+            <th data-sort="demoraNum">Acreditación <span class="sort-icon">↕</span></th>
+            <th data-sort="riesgoNum">Riesgo <span class="sort-icon">↕</span></th>
+            <th data-sort="pagaComision">Paga comisión <span class="sort-icon">↕</span></th>
+            <th>Moneda</th>
+            <th>Info importante</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SIMULADOR -->
+  <section class="sim-section" id="simulador">
+    <div class="section-header">
+      <h2>Simulador de comisiones</h2>
+      <span class="row-count">estimación</span>
+    </div>
+    <div class="sim-body">
+      <div class="sim-controls">
+        <div class="sim-field">
+          <span class="sim-label">¿Qué querés calcular?</span>
+          <div class="sim-toggle" role="group" aria-label="Tipo de cálculo">
+            <button type="button" class="sim-mode active" data-modo="recibe">Quiero recibir</button>
+            <button type="button" class="sim-mode" data-modo="paga">Voy a pagar</button>
+          </div>
+        </div>
+        <div class="sim-field">
+          <label class="sim-label" for="sim-metodo">Método de pago</label>
+          <select id="sim-metodo" class="sim-input"></select>
+        </div>
+        <div class="sim-field">
+          <label class="sim-label" for="sim-monto" id="sim-monto-label">Monto que quiero recibir</label>
+          <div class="sim-amount">
+            <input type="number" id="sim-monto" class="sim-input" min="0" step="any" value="1000" inputmode="decimal">
+            <span class="sim-currency" id="sim-moneda">ARS</span>
+          </div>
+        </div>
+        <label class="sim-alt" id="sim-alt-wrap" hidden>
+          <input type="checkbox" id="sim-alt">
+          <span id="sim-alt-text"></span>
+        </label>
+      </div>
+      <div class="sim-result" id="sim-resultado" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- GRÁFICOS -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>Comisión variable por método</h3>
+        <span class="chart-badge">%</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="grafico-barras"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>Distribución por categoría</h3>
+        <span class="chart-badge">cant.</span>
+      </div>
+      <div class="chart-wrap chart-wrap-donut">
+        <canvas id="grafico-donut"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICO QUIÉN PAGA -->
+  <div class="chart-card chart-full">
+    <div class="chart-header">
+      <h3>¿Quién paga la comisión?</h3>
+      <span class="chart-badge">cantidad de métodos</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="grafico-comparativa"></canvas>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Los datos son referenciales y pueden variar según volumen, plan o negociación con cada plataforma. ⓘ = nota adicional disponible al pasar el cursor.</p>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
